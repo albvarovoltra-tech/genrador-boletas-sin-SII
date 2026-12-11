@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Generador local de comprobantes de compra de simulación, sin validez tributaria.">
+  <title>POS Studio | Comprobante de simulación</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">P</div>
+    <div class="brand-copy"><strong>POS STUDIO</strong><span>Generador de comprobantes de simulación</span></div>
+    <span class="top-pill">MODO DEMOSTRACIÓN</span>
+  </header>
+
+  <main class="app-shell">
+    <section class="intro-row">
+      <div><p class="eyebrow">CREADOR DE COMPROBANTES</p><h1>Arma tu comprobante</h1><p class="intro-text">Completa los datos y revisa cómo se actualiza la vista previa al instante.</p></div>
+      <div class="validity-note"><strong>SIMULACIÓN</strong><span>Sin validez tributaria</span></div>
+    </section>
+
+    <div class="workspace">
+      <section class="editor" aria-label="Formulario de comprobante">
+        <section class="card">
+          <div class="card-heading"><div><span class="step">01</span><h2>Datos generales</h2></div><span class="card-hint">Identificación</span></div>
+          <div class="form-grid">
+            <label>Número de referencia<input id="receiptNumber" value="0002" inputmode="numeric"></label>
+            <label>Fecha<input id="receiptDate" type="date"></label>
+            <label>Hora<input id="receiptTime" type="time" value="15:07"></label>
+            <label>Referencia regional<input id="region" value="S.I.I. – Regional Chillán"></label>
+            <label class="span-2">Nombre del comercio<input id="storeName" placeholder="Nombre del supermercado"></label>
+            <label>RUT de referencia<input id="storeRut" placeholder="12.345.678-9"></label>
+            <label>Rol / identificador interno<input id="storeRole" placeholder="Opcional"></label>
+            <label class="span-2">Dirección<input id="storeAddress" placeholder="Calle, número y local"></label>
+            <label>Teléfono<input id="storePhone" placeholder="Opcional"></label>
+            <label>Comuna<input id="storeCommune" placeholder="Chillán"></label>
+          </div>
+        </section>
+
+        <section class="card" id="productsCard">
+          <div class="card-heading"><div><span class="step">02</span><h2>Detalle de productos</h2></div><span class="item-counter" id="itemCounter">0 productos</span></div>
+          <p class="section-help">Agrega todos los artículos que necesites. La multiplicación y la suma se calculan automáticamente.</p>
+          <button class="button button-primary add-button" id="addProductButton" type="button"><span aria-hidden="true">＋</span> Agregar producto</button>
+          <div id="productList" class="product-list" aria-live="polite"></div>
+          <div class="total-strip"><span>Suma de productos</span><strong id="editorTotal">$ 0</strong></div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><span class="step">03</span><h2>Pago e información adicional</h2></div><span class="card-hint">Opcional</span></div>
+          <div class="form-grid">
+            <label>Medio de pago<select id="paymentMethod"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option><option>Otro</option></select></label>
+            <label>Monto recibido ($)<input id="amountReceived" type="number" min="0" step="1" value="0"></label>
+            <label>Total pagado ($)<input id="amountPaid" type="number" min="0" step="1" placeholder="Automático"></label>
+            <label>Ajuste de redondeo ($)<input id="roundingAdjustment" type="number" step="1" value="0"></label>
+            <label>Cajero/a<input id="cashier" placeholder="Nombre"></label>
+            <label>Número de caja<input id="cashRegister" placeholder="Ej. 002"></label>
+            <label class="span-2">Sucursal<input id="branch" placeholder="Nombre o dirección de sucursal"></label>
+            <label class="span-2">Observación<textarea id="observation" rows="2" placeholder="Información adicional (opcional)"></textarea></label>
+          </div>
+          <div class="action-row"><button class="button button-dark" id="printButton" type="button">Imprimir / Guardar PDF</button><button class="button button-muted" id="clearButton" type="button">Limpiar formulario</button></div>
+        </section>
+      </section>
+
+      <aside class="preview-column" aria-label="Vista previa del comprobante">
+        <div class="preview-heading"><div><h2>Vista previa</h2><p>Se actualiza automáticamente</p></div><span class="live-dot">● EN VIVO</span></div>
+        <div class="paper-stage">
+          <article class="receipt" id="receiptPreview">
+            <div class="receipt-warning">SIMULACIÓN<br>SIN VALIDEZ TRIBUTARIA</div>
+            <div class="receipt-center receipt-title">COMPROBANTE DE COMPRA</div>
+            <div class="receipt-center">N.º <span id="previewNumber">0002</span></div>
+            <div class="receipt-center" id="previewRegion">S.I.I. – Regional Chillán</div>
+            <div class="receipt-center" id="previewDate">Fecha no ingresada</div>
+            <div class="receipt-rule"></div>
+            <div class="receipt-center receipt-title" id="previewStore">NOMBRE DEL COMERCIO</div>
+            <div>R.U.T.: <span id="previewRut">—</span></div>
+            <div>Rol: <span id="previewRole">—</span></div>
+            <div id="previewAddress">Dirección: —</div>
+            <div id="previewPhone">Teléfono: —</div>
+            <div id="previewCommune">Comuna: —</div>
+            <div class="receipt-rule"></div>
+            <div class="receipt-section">Detalle de Productos</div>
+            <div id="previewItems"><div class="empty-receipt">Agrega productos para verlos aquí.</div></div>
+            <div class="receipt-rule"></div>
+            <div class="receipt-line receipt-grand-total"><strong>TOTAL:</strong><strong id="previewTotal">$ 0</strong></div>
+            <div class="receipt-section">Detalle Pagos</div>
+            <div class="receipt-line"><span id="previewPaymentMethod">Efectivo</span><span id="previewReceived">$ 0</span></div>
+            <div class="receipt-line"><span>Total Pagado</span><span id="previewPaid">$ 0</span></div>
+            <div class="receipt-line"><span>Ajuste redondeo</span><span id="previewAdjustment">$ 0</span></div>
+            <div class="receipt-line"><span>IVA incluido (estimado)</span><span id="previewVat">$ 0</span></div>
+            <div class="receipt-rule"></div>
+            <div class="receipt-section">Información Adicional</div>
+            <div>Observación: <span id="previewObservation">—</span></div>
+            <div>Cajero/a: <span id="previewCashier">—</span></div>
+            <div>Caja: <span id="previewRegister">—</span></div>
+            <div>Sucursal: <span id="previewBranch">—</span></div>
+            <div class="receipt-footer">COMPROBANTE DE EJEMPLO<br>NO ES DOCUMENTO TRIBUTARIO<br>Sin folio fiscal, timbre ni código de validación.</div>
+          </article>
+        </div>
+        <p class="preview-footnote">La impresión está preparada para papel angosto tipo térmico. También puedes elegir «Guardar como PDF».</p>
+      </aside>
+    </div>
+    <footer class="page-footer">Los datos se procesan en tu navegador y no se envían a un servidor.</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
